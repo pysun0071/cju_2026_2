@@ -168,7 +168,7 @@ W.append(h('div',{style:'border-top:1px solid var(--line);padding:14px 0 4px'},h
 h('label',{},'메모'),memo,h('div',{class:'health',style:'margin-top:8px'},healthSel(k,'meal','식사',['잘 먹음','보통','조금 먹음']),healthSel(k,'nap','낮잠',['푹 잠','조금 잠','안 잠']),healthSel(k,'mood','기분',['좋음','보통','칭얼거림']),healthSel(k,'cond','컨디션',['건강함','콧물 조금','기침 조금','열 있음','결석']))))})}
 function shrink(file){return new Promise(r=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const m=640,sc=Math.min(1,m/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};img.src=URL.createObjectURL(file)})}
 
-function buildPrompt(k){const hl=today.health[k.id]||{};const len=segVal('segLen')==='short'?'3~4문장으로 간결하게':'6~8문장으로 상세하게';const em={none:'이모티콘은 쓰지 말 것',some:'이모티콘은 문장 2~3개에 1개 정도',many:'이모티콘을 넉넉히(문장마다)'}[segVal('segEmoji')];
+function buildPrompt(k){const hl=today.health[k.id]||{};const len=segVal('segLen')==='short'?'반드시 3~4문장(3~4줄)으로 간결하게':'반드시 6~8문장(6~8줄)으로 상세하게. 5문장 이하로 쓰면 안 됨';const em={none:'이모티콘은 쓰지 말 것',some:'이모티콘은 문장 2~3개에 1개 정도',many:'이모티콘을 넉넉히(문장마다)'}[segVal('segEmoji')];
 return `당신은 어린이집 영아반 담임 선생님입니다. 학부모에게 보낼 오늘의 개인 알림장을 씁니다.
 
 [선생님 말투 예시 — 문체, 호칭, 인사, 이모티콘 습관을 그대로 따라 쓰세요]
@@ -197,10 +197,24 @@ ${$('greetOn').checked&&$('greet').value?$('greet').value+' (마지막에 자연
 - ${len}, ${em}.
 - 아이 이름으로 시작하고, 같은 활동이라도 이 아이의 성향·좋아하는 것·발달 포인트와 연결해 다른 아이와 겹치지 않는 표현을 쓰세요.
 - 건강 상태는 한 문장으로 자연스럽게, 걱정되는 점은 가정에서 살펴봐 달라고 부드럽게.
+- 한 문장이 끝날 때마다 줄을 바꿔서, 줄 수가 위 길이와 맞게 하세요.
 - 알림장 본문만 출력하세요. 제목, 따옴표, 설명 없이.`}
-function fallback(k){const hl=today.health[k.id]||{};const act=$('common').value||'즐거운 놀이';const memo=today.memo[k.id];
-let t=`오늘 ${k.name}이는 ${act.split(/[,.]/)[0].trim()} 시간에 ${k.likes?k.likes.split(',')[0].trim()+'를 좋아하는 '+k.name+'답게 ':''}즐겁게 참여했어요.`;
-if(memo)t+=` ${memo}.`;t+=` 식사는 ${hl.meal||'잘 먹음'}, 낮잠은 ${hl.nap||'푹 잠'}이었어요.`;if(hl.cond&&hl.cond!=='건강함')t+=` ${hl.cond} 있어 가정에서도 살펴봐 주세요.`;if($('greetOn').checked&&$('greet').value)t+=' '+$('greet').value;return t+(segVal('segEmoji')==='none'?'':' 😊')}
+function jo(w,a,b){const c=(w||'').trim().slice(-1).charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function fallback(k){const hl=today.health[k.id]||{};const acts=($('common').value||'즐거운 놀이').split(/[,.\n]/).map(x=>x.trim()).filter(Boolean);const memo=today.memo[k.id];const like=k.likes?k.likes.split(',')[0].trim():'';const em=segVal('segEmoji');const E=a=>em==='none'?'':' '+pick(em==='many'?a:a.slice(0,2));const n=k.name+'이';
+const L=[];L.push(pick([`오늘 ${n}는 ${acts[0]} 시간에 눈을 반짝이며 참여했어요.`,`${k.name}이는 오늘 ${acts[0]}${jo(acts[0],'을','를')} 하며 즐거운 시간을 보냈어요.`,`오늘 ${acts[0]} 시간, ${n}가 가장 먼저 다가와 관심을 보였답니다.`])+E(['😊','🌼','✨']));
+if(memo)L.push(pick([`특히 ${memo} 모습이 정말 대견했어요.`,`${memo} 모습에 선생님도 깜짝 놀랐답니다.`])+E(['👏','💛','🥰']));
+const long=segVal('segLen')==='long';
+if(!long&&L.length<2)L.push(like?pick([`${like}${jo(like,'을','를')} 좋아하는 ${k.name}이답게 내내 웃음이 가득했어요.`,`${like} 이야기를 할 때면 눈이 더 반짝반짝 빛났어요.`]):pick(['친구들과 눈을 맞추며 끝까지 즐겁게 놀았어요.','선생님 곁에서 차분하게 끝까지 함께했어요.']));
+if(long){if(like)L.push(pick([`${like}${jo(like,'을','를')} 좋아하는 ${k.name}이답게 놀이 중에도 계속 웃음이 가득했어요.`,`평소 좋아하는 ${like} 이야기가 나오자 더 신나게 참여했어요.`,`${like} 이야기를 할 때면 눈이 더 반짝반짝 빛났어요.`]));
+if(acts[1])L.push(pick([`${acts[1]} 시간에도 차분히 잘 따라와 주었어요.`,`이어서 ${acts[1]}도 즐겁게 함께했어요.`]));
+if(k.dev)L.push(pick([`요즘 '${k.dev.split(',')[0].trim()}' 부분이 눈에 띄게 자라고 있어요.`,`'${k.dev.split(',')[0].trim()}'도 하루하루 조금씩 해내고 있답니다.`])+E(['🌱','💪']));
+if(acts[2])L.push(pick([`${acts[2]} 시간에는 선생님 손을 꼭 잡고 끝까지 함께했어요.`,`${acts[2]} 시간에도 집중해서 끝까지 참여했어요.`,`마지막 ${acts[2]} 시간까지 웃으며 함께했답니다.`]));
+if(k.nick)L.push(pick([`역시 우리 반 '${k.nick}'다운 하루였어요.`,`'${k.nick}' 별명이 딱 어울리는 하루였답니다.`]))}
+L.push(`식사는 ${hl.meal||'잘 먹음'}, 낮잠은 ${hl.nap||'푹 잠'}이었어요.`);
+if(hl.cond&&hl.cond!=='건강함')L.push(`${hl.cond} 있어 가정에서도 살펴봐 주세요.`);else if(long)L.push('컨디션도 좋아 하루 종일 밝게 지냈어요.');
+if($('greetOn').checked&&$('greet').value)L.push($('greet').value+E(['🎄','💝']));
+return L.join('\n')}
 
 let sampleFn=null;
 function apiKey(){try{return localStorage.getItem('piyak_key')||''}catch(e){return ''}}
@@ -213,11 +227,11 @@ function showAI(){const e=document.getElementById('aiState');if(e)e.textContent=
 document.getElementById('apiKey').value=apiKey();
 document.getElementById('apiKey').addEventListener('change',e=>{try{localStorage.setItem('piyak_key',e.target.value.trim())}catch(x){}setupAI()});
 setupAI();
-async function genOne(k){today.status[k.id]='쓰는 중';renderResults();
+async function genOne(k,regen){const prev=today.results[k.id];today.status[k.id]='쓰는 중';renderResults();
 try{if(!sampleFn)throw{code:'none'};const opts={};const photos=today.photos[k.id]||[];
 if(photos.length){try{const lim=await sampleFn.limits();if(lim&&lim.images)opts.images=photos.slice(0,3)}catch(e){}}
-const r=await sampleFn(buildPrompt(k),opts);today.results[k.id]=r.text.trim();today.status[k.id]='완료'}
-catch(e){today.results[k.id]=fallback(k);today.status[k.id]=e&&e.code==='none'?'기본 문장':'기본 문장'}
+if(regen)opts.cache=false;let pr=buildPrompt(k);if(regen&&prev)pr+=`\n\n[다시 쓰기] 아래 이전 버전과 다른 표현과 구성으로 새로 쓰세요. 길이 규칙은 그대로 지키세요.\n이전 버전:\n${prev}`;const r=await sampleFn(pr,opts);today.results[k.id]=r.text.trim();today.status[k.id]='완료'}
+catch(e){let f=fallback(k);for(let i=0;i<12&&regen&&f===prev;i++)f=fallback(k);today.results[k.id]=f;if(e&&e.code!=='none')toast('AI 연결이 안 돼 기본 문장으로 썼어요');today.status[k.id]=e&&e.code==='none'?'기본 문장':'기본 문장'}
 renderResults();updateProgress()}
 function updateProgress(){const n=S.kids.length,d=S.kids.filter(k=>today.status[k.id]&&today.status[k.id]!=='쓰는 중').length;$('genCount').textContent=d+' / '+n+' 완료';$('genBar').style.width=(n?d/n*100:0)+'%';if(d===n){$('genAll').disabled=false;$('saveDay').classList.remove('hidden');checkOverlap()}}
 $('genAll').addEventListener('click',async()=>{if(!S.kids.length){toast('우리 반 탭에서 친구를 먼저 추가해 주세요');return}
@@ -242,7 +256,7 @@ const editBtn=h('button',{class:'btn out sm',onclick:()=>{const on=ta.classList.
 const sent=h('input',{type:'checkbox'});sent.checked=!!today.sent[k.id];sent.addEventListener('change',()=>today.sent[k.id]=sent.checked);
 body.append(view,ta,h('div',{class:'row',style:'flex-wrap:wrap;margin-top:10px'},
 h('button',{class:'btn sm',onclick:async()=>{try{await navigator.clipboard.writeText(today.results[k.id]);toast(k.name+' 알림장을 복사했어요')}catch(e){ta.classList.remove('hidden');ta.select();toast('복사가 막혀 있어요. 직접 선택해 복사해 주세요')}}},'복사'),
-editBtn,h('button',{class:'btn out sm',onclick:()=>{overlaps[k.id]=null;genOne(k).then(checkOverlap)}},'이 아이만 다시 쓰기'),
+editBtn,h('button',{class:'btn out sm',onclick:()=>{overlaps[k.id]=null;toast(k.name+' 알림장을 다시 쓰는 중이에요');genOne(k,true).then(checkOverlap)}},'이 아이만 다시 쓰기'),
 h('label',{class:'check',style:'margin:0 0 0 auto'},sent,'보냄')))}
 R.append(h('div',{class:'card'},h('div',{class:'kid-head',style:'margin-bottom:10px'},a,h('b',{style:'flex:1'},k.name),tag),body))})}
 $('saveDay').addEventListener('click',()=>{const d=new Date();const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
