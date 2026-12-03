@@ -417,19 +417,47 @@ ${$('greetOn').checked&&$('greet').value?$('greet').value+' (마지막에 자연
 - 한 문장이 끝날 때마다 줄을 바꿔서, 줄 수가 위 길이와 맞게 하세요.
 - 알림장 본문만 출력하세요. 제목, 따옴표, 설명 없이.`}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function fallback(k){const hl=today.health[k.id]||{};const acts=($('common').value||'즐거운 놀이').split(/[,.\n]/).map(x=>x.trim()).filter(Boolean);const memo=today.memo[k.id];const like=k.likes?k.likes.split(',')[0].trim():'';const em=segVal('segEmoji');const E=a=>em==='none'?'':' '+pick(em==='many'?a:a.slice(0,2));const n=NAME(k);
-const L=[];L.push(pick([`오늘 ${n}${jo(n,'는','는')} ${acts[0]} 시간에 눈을 반짝이며 참여했어요.`,`${n}는 오늘 ${acts[0]}${jo(acts[0],'을','를')} 하며 즐거운 시간을 보냈어요.`,`오늘 ${acts[0]} 시간, ${n}가 가장 먼저 다가와 관심을 보였답니다.`])+E(['😊','🌼','✨']));
-if(memo)L.push(pick([`특히 ${memo} 모습이 정말 대견했어요.`,`${memo} 모습에 선생님도 깜짝 놀랐답니다.`])+E(['👏','💛','🥰']));
-const long=segVal('segLen')==='long';
-if(!long&&L.length<2)L.push(like?pick([`${like}${jo(like,'을','를')} 좋아하는 ${n}답게 내내 웃음이 가득했어요.`,`${like} 이야기를 할 때면 눈이 더 반짝반짝 빛났어요.`]):pick(['친구들과 눈을 맞추며 끝까지 즐겁게 놀았어요.','선생님 곁에서 차분하게 끝까지 함께했어요.']));
-if(long){if(like)L.push(pick([`${like}${jo(like,'을','를')} 좋아하는 ${n}답게 놀이 중에도 계속 웃음이 가득했어요.`,`평소 좋아하는 ${like} 이야기가 나오자 더 신나게 참여했어요.`,`${like} 이야기를 할 때면 눈이 더 반짝반짝 빛났어요.`]));
-if(acts[1])L.push(pick([`${acts[1]} 시간에도 차분히 잘 따라와 주었어요.`,`이어서 ${acts[1]}도 즐겁게 함께했어요.`]));
-if(k.dev)L.push(pick([`요즘 '${k.dev.split(',')[0].trim()}' 부분이 눈에 띄게 자라고 있어요.`,`'${k.dev.split(',')[0].trim()}'도 하루하루 조금씩 해내고 있답니다.`])+E(['🌱','💪']));
-if(acts[2])L.push(pick([`${acts[2]} 시간에는 선생님 손을 꼭 잡고 끝까지 함께했어요.`,`${acts[2]} 시간에도 집중해서 끝까지 참여했어요.`,`마지막 ${acts[2]} 시간까지 웃으며 함께했답니다.`]));
-if(k.nick)L.push(pick([`역시 우리 반 '${k.nick}'다운 하루였어요.`,`'${k.nick}' 별명이 딱 어울리는 하루였답니다.`]))}
-L.push(`식사는 ${hl.meal||'잘 먹음'}, 낮잠은 ${hl.nap||'푹 잠'}이었어요.`);
-if(hl.cond&&hl.cond!=='건강함')L.push(`${hl.cond} 있어 가정에서도 살펴봐 주세요.`);else if(long)L.push('컨디션도 좋아 하루 종일 밝게 지냈어요.');
-if($('greetOn').checked&&$('greet').value)L.push($('greet').value+E(['🎄','💝']));
+function J(w,a,b){return jo(w,a,b)}
+function parseActs(){const raw=($('common').value||'').split(/[,.\n]/).map(x=>x.trim()).filter(Boolean);const acts=[],foods=[];
+raw.forEach(r=>{const m=r.match(/^(아침|점심|간식|오후 간식|오전 간식)\s*(?:은|는|으로|로)?\s*(.*)$/);if(m){if(m[2])foods.push(m[2].replace(/(을|를)$/,''))}else acts.push(r.replace(/^(오전|오후|아침|저녁)(에|엔)?\s*/,'').replace(/(을|를|했어요|함|하기)$/,'').trim())});
+if(!acts.length)acts.push('즐거운 놀이');return {acts,foods}}
+function season(){const m=new Date().getMonth()+1;return m>=3&&m<=5?'따스한 봄 햇살':m>=6&&m<=8?'쨍쨍한 여름 햇살':m>=9&&m<=11?'선선한 가을바람':'쌀쌀한 겨울바람'}
+function fallback(k){const hl=today.health[k.id]||{};const {acts,foods}=parseActs();const a0=acts[0],a1=acts[1],a2=acts[2];const memo=(today.memo[k.id]||'').trim().replace(/[.!]+$/,'');
+const likes=(k.likes||'').split(',').map(x=>x.trim()).filter(Boolean),like=likes[0]||'';const traits=(k.traits||'')+' '+(k.nick||'');const dev=(k.dev||'').split(',')[0].trim();
+const n=NAME(k),nN=n+J(n,'은','는'),nG=n+J(n,'이','가'),nick=k.nick||'';const long=segVal('segLen')==='long';const em=segVal('segEmoji');let ei=0;
+const E=(...a)=>{if(em==='none')return '';ei++;if(em==='some')return ei%2?' '+a[0]:'';return ' '+a.join('')};
+const L=[];
+// 제목
+L.push('[제목] '+(nick?nick+' ':'')+n+'의 알림장!'+E('✨','💛'));
+// 인사 + 오늘 활동
+const greet=pick(['학부모님, 안녕하세요!','어머님, 아버님 안녕하세요!','부모님, 오늘 하루도 잘 보내셨나요?'])+E('😊','🥰');
+const actList=acts.length>1?acts.slice(0,-1).join(', ')+J(acts[acts.length-2]||'','과','와')+' '+acts[acts.length-1]:a0;
+L.push(greet+' '+pick([`${season()}을 맞아 오늘 저희 반에서는 ${actList}${J(acts[acts.length-1],'을','를')} 하며 신나는 시간을 보냈어요.`,`오늘은 ${actList}${J(acts[acts.length-1],'으로','로')} 교실이 웃음소리로 가득했답니다.`,`오늘 우리 아이들과 함께 ${actList}${J(acts[acts.length-1],'을','를')} 즐겨 보았어요.`])+E('🍀','🎈'));
+// 아이만의 장면
+let scene;
+if(memo){scene=pick([`오늘 ${a0} 시간, ${n}의 반짝 순간은 바로 "${memo}"! 그 모습에 선생님도 깜짝 놀라 박수를 쳐 주었답니다.`,`선생님 마음에 콕 남은 오늘의 ${n}, "${memo}"! 작은 손과 반짝이는 눈빛에 기특함이 가득 담겨 있었어요.`,`오늘 꼭 전해 드리고 싶은 ${n}의 모습이 있어요. "${memo}"! 얼마나 대견하던지요.`])+E('😮','👏')}
+else if(/차분|집중|신중|건축/.test(traits)){scene=pick([`우리 ${nN} ${a0} 시간에 놀라운 집중력을 보여주었어요! 작은 손으로 하나하나 차근차근 살펴보는 모습이 어찌나 진지하던지요.`,`차분한 ${nN} ${a0} 재료를 손끝으로 살살 만져 보고, 요리조리 돌려 보며 꼼꼼하게 탐색했답니다.`])+E('🔍','✨')}
+else if(/활발|대장|힘|씩씩/.test(traits)){scene=pick([`우리 ${nN} ${a0} 시간이 시작되자마자 누구보다 먼저 달려와 두 손 가득 신나게 참여했어요!`,`씩씩한 ${nN} ${a0} 시간 내내 "와!" 하고 소리치며 온몸으로 즐거움을 표현했답니다.`])+E('💪','🌟')}
+else if(/낯가림|조심/.test(traits)){scene=pick([`처음에는 조심스레 지켜보던 ${nG} 이내 한 발짝 다가와 손을 쭉 뻗어 ${a0}에 함께했어요.`,`살짝 낯설어하던 ${nG} 선생님 손을 꼭 잡고 용기를 내어 ${a0}에 참여했답니다.`])+E('🤗','💕')}
+else{scene=pick([`우리 ${nN} 호기심 가득한 눈빛으로 다가와 ${a0} 재료를 톡톡 두드려 보고 쏙쏙 넣어 보며 신나게 탐색했어요.`,`${nN} ${a0} 시간에 귀를 쫑긋, 눈을 반짝이며 하나하나 새롭게 발견하는 기쁨을 누렸답니다.`])+E('👀','✨')}
+L.push(scene);
+if(nick&&(long||!memo))L.push(pick([`(역시 우리 반 ${nick} ${n}예요!)`,`우리 반 ${nick}다운 멋진 모습이었어요!`])+E('💯','🏅'));
+if(long){
+ if(like)L.push(pick([`평소 좋아하는 ${like} 이야기가 나오자 얼굴 가득 미소를 지으며 더욱 신나게 놀이했어요.`,`${like}${J(like,'을','를')} 좋아하는 ${n}답게 놀이 속에서도 ${like}${J(like,'을','를')} 떠올리며 즐거워했답니다.`])+E('🥰'));
+ if(a1)L.push(pick([`이어서 ${a1} 시간에는 친구들과 나란히 앉아 차례를 기다리며 의젓하게 참여했어요.`,`${a1} 시간에도 눈을 반짝이며 끝까지 즐겁게 함께했답니다.`])+E('🙌'));
+ if(a2)L.push(pick([`마지막 ${a2} 시간까지 지치지 않고 웃음 가득한 모습으로 하루를 채웠어요.`,`${a2} 시간에는 선생님 곁에 꼭 붙어 앉아 차근차근 따라 해 보았어요.`])+E('🌈'));
+ if(dev)L.push(pick([`요즘 '${dev}' 부분이 눈에 띄게 자라고 있는 ${n}, 하루가 다르게 쑥쑥 크는 게 느껴져요.`,`'${dev}'도 오늘 한 번 더 해내며 스스로 뿌듯해하는 표정을 지었답니다.`])+E('🌱','💪'));
+}
+// 건강
+const meal={'잘 먹음':`${foods[0]?foods[0]+'까지':'점심도'} 맛있게 싹싹 비웠고`,'보통':`${foods[0]?foods[0]+'도':'점심도'} 적당히 잘 먹었고`,'조금 먹음':`${foods[0]?foods[0]+'은':'점심은'} 조금 남겼지만`}[hl.meal||'잘 먹음'];
+const P=(hl.meal==='조금 먹음')?'은':'도';const nap={'푹 잠':'낮잠'+P+' 새근새근 푹 잤어요','조금 잠':'낮잠은 조금 짧게 잤어요','안 잠':'낮잠은 쉽게 들지 못해 누워서 쉬었어요'}[hl.nap||'푹 잠'];
+let hs=meal+', '+nap+'.'+E('🍚','😴');if(hl.cond&&hl.cond!=='건강함')hs+=` 오늘 ${hl.cond==='결석'?'결석했어요':hl.cond+' 있어 가정에서도 컨디션을 살펴봐 주세요.'}`+E('🙏');
+if(hl.mood==='칭얼거림')hs+=' 오후에는 조금 칭얼거려 선생님이 꼭 안아 주었어요.';
+L.push(hs);
+// 마무리
+L.push(pick([`가정에서도 오늘 ${a0} 이야기를 나누며 듬뿍 칭찬해 주세요!`,`오늘 밤 따뜻하고 편안하게 쉴 수 있도록 많이 토닥여 주세요.`,`집에서도 오늘 있었던 일 이야기 나누시며 꼭 안아 주세요.`])+E('💕','🌙'));
+if($('greetOn').checked&&$('greet').value)L.push($('greet').value+E('🎄','💝'));
+if(!long){const keep=[0,1,2,L.length-2,L.length-1];if($('greetOn').checked&&$('greet').value)keep.push(L.length-3);return L.filter((_,i)=>keep.includes(i)&&!(i===3&&!memo&&!nick)).join('\n')}
 return L.join('\n')}
 
 let sampleFn=null;
