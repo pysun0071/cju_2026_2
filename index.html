@@ -187,6 +187,7 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
       <input id="apiKey" type="password" placeholder="sk-ant-..." style="margin-top:10px" aria-label="Anthropic API 키">
       <p class="muted" id="aiState" style="margin:8px 0 0"></p>
     </div>
+    <button class="btn txt" id="reOnboard">처음 설정 화면 다시 보기</button>
     <p class="muted" style="margin:0;text-align:center">입력한 내용은 이 브라우저에만 저장돼요.</p>
   </div>
 </section>
@@ -207,6 +208,36 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
     <div class="card"><b>삐약쌤이 찾은 말투</b><div class="chips" id="toneTags" style="margin-top:10px"></div></div>
   </div>
   <div class="foot"><button class="btn block" data-back>저장하기</button></div>
+</section>
+
+<!-- 온보딩 -->
+<section class="screen hidden" id="s-o1" data-tab="class">
+  <div class="top"><span class="side"></span><span class="t">우리 반 만들기 1/3</span><span class="side"></span></div>
+  <div class="tracker" data-ostep="0"></div>
+  <div class="body">
+    <div class="hero" style="padding:20px 110px 60px 18px"><span class="date">삐약 알림장에 오신 걸 환영해요</span><h1>안녕하세요, 선생님!</h1><span style="font-size:13px;opacity:.9">알림장을 쓸 반부터 같이 만들어요.</span><i data-chick></i><i data-waves></i></div>
+    <div class="card"><label for="oClass" style="margin-top:0">반 이름</label><input id="oClass" placeholder="예) 햇님반"></div>
+    <div class="row" style="justify-content:space-between;margin-top:4px"><b id="oKidCount">우리 반 친구들</b><button class="btn sm out" id="oAddKid">+ 친구 추가</button></div>
+    <div id="oKidList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p class="muted" style="margin:0;text-align:center">예시 친구 3명이 들어 있어요. 고치거나 지워도 돼요.</p>
+  </div>
+  <div class="foot"><button class="btn block" id="o1Next">다음 · 아이 소개</button></div>
+</section>
+<section class="screen hidden" id="s-o2" data-tab="class">
+  <div class="top"><button class="ib" data-back aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">친구 소개 2/3</span><button class="ib" id="oDelKid" aria-label="친구 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+  <div class="tracker" data-ostep="1"></div>
+  <div class="body"><div class="kidtabs" id="o2Tabs"></div><div id="o2Body" style="display:flex;flex-direction:column;gap:12px"></div></div>
+  <div class="foot"><button class="btn block" id="o2Next">다음 친구</button></div>
+</section>
+<section class="screen hidden" id="s-o3" data-tab="class">
+  <div class="top"><button class="ib" data-back aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">내 말투 학습 3/3</span><span class="side"></span></div>
+  <div class="tracker" data-ostep="2"></div>
+  <div class="body">
+    <div class="row" style="gap:10px;align-items:flex-start"><i data-chick style="width:56px;height:56px;flex-shrink:0;display:block"></i><div class="speech" style="flex:1">예전에 쓴 알림장을 2~5개 보여주세요. 선생님 말투 그대로 따라 쓸게요! 알림장 사이는 빈 줄로 나눠 주세요.</div></div>
+    <textarea id="oTone" style="min-height:180px;background:repeating-linear-gradient(var(--card),var(--card) 27px,var(--line) 28px);line-height:28px" aria-label="예전 알림장"></textarea>
+    <div class="card"><b>삐약쌤이 찾은 말투</b><div class="chips" id="oTags" style="margin-top:10px"></div></div>
+  </div>
+  <div class="foot"><button class="btn block" id="o3Done">설정 완료 · 알림장 쓰러 가기</button></div>
 </section>
 
 <!-- C1 아카이브 -->
@@ -258,7 +289,7 @@ function jo(w,a,b){const c=(w||'').trim().slice(-1).charCodeAt(0);return c>=0xAC
 
 // ---- 화면 전환 ----
 const ROOT={write:'b1',class:'a1',archive:'c1'};
-const RENDER={b1:renderB1,b2:renderB2,b3:renderB3,b4:renderB4,b5:renderB5,a1:renderA1,a2:renderA2,a3:renderA3,c1:renderC1,c2:renderC2};
+const RENDER={o1:renderO1,o2:renderO2,o3:renderO3,b1:renderB1,b2:renderB2,b3:renderB3,b4:renderB4,b5:renderB5,a1:renderA1,a2:renderA2,a3:renderA3,c1:renderC1,c2:renderC2};
 let stack=['b1'],histOK=true;
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='s-'+id));const sc=$('s-'+id);const isRoot=Object.values(ROOT).includes(id);
 $('tabbar').classList.toggle('hidden',!isRoot);sc.style.bottom=isRoot?'61px':'0';
@@ -272,7 +303,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click',()=>{const r=ROOT[b.dataset.tab];if(stack[stack.length-1]===r)return;go(r)}));
 document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(s.id==='segArch')renderC1()}));
 const STEPS=['공통 활동','아이별','스타일','검토','복사'];
-document.querySelectorAll('.tracker').forEach(t=>{const n=+t.dataset.step;STEPS.forEach((s,i)=>t.append(h('span',{class:i<n?'done':i===n?'on':''},s)))});
+document.querySelectorAll('.tracker[data-ostep]').forEach(t=>{const n=+t.dataset.ostep;['우리 반','아이 소개','말투 학습'].forEach((s,i)=>t.append(h('span',{class:i<n?'done':i===n?'on':''},s)))});
+document.querySelectorAll('.tracker[data-step]').forEach(t=>{const n=+t.dataset.step;STEPS.forEach((s,i)=>t.append(h('span',{class:i<n?'done':i===n?'on':''},s)))});
 
 // ---- 우리 반 ----
 let editKid=null;
@@ -285,7 +317,8 @@ $('className').addEventListener('input',e=>{S.className=e.target.value;save()});
 $('addKid').addEventListener('click',()=>{const k={id:'k'+Date.now(),name:'',months:'',nick:'',traits:'',likes:'',dev:''};S.kids.push(k);save();editKid=k.id;go('a2')});
 $('delKid').addEventListener('click',()=>{const i=S.kids.findIndex(x=>x.id===editKid);if(i<0)return;const nm=S.kids[i].name||'이 친구';S.kids.splice(i,1);save();toast(nm+' 소개를 지웠어요');back()});
 const TRAITS=['호기심 많음','활발함','낯가림','차분함','애교 많음','웃음 많음','집중력 좋음'];
-function renderA2(){const k=S.kids.find(x=>x.id===editKid);const B=$('a2Body');B.textContent='';if(!k)return;
+function renderA2(){kidForm($('a2Body'),S.kids.find(x=>x.id===editKid))}
+function kidForm(B,k){B.textContent='';if(!k)return;
 const big=av(k,'lg');const nm=h('b',{style:'font-size:18px'},k.name||'새 친구');const nk=h('span',{class:'tag'},k.nick||'별명');
 B.append(h('div',{style:'display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;flex-shrink:0'},big,nm,nk));
 const f=(key,label,ph,type)=>{const inp=h('input',{value:k[key]??'',placeholder:ph||'',inputmode:type==='num'?'numeric':null,id:'f-'+key});inp.addEventListener('input',()=>{k[key]=type==='num'?(Number(inp.value)||''):inp.value;save();if(key==='name'){nm.textContent=inp.value||'새 친구';big.textContent=inp.value.slice(0,1)||'?'}if(key==='nick')nk.textContent=inp.value||'별명'});return h('div',{style:'flex:1'},h('label',{for:'f-'+key},label),inp)};
@@ -296,8 +329,9 @@ B.append(h('div',{class:'card'},h('div',{class:'row',style:'align-items:flex-end
 h('label',{for:'f-traits'},'성향 키워드'),chips,h('div',{style:'margin-top:8px'},tr)),
 h('div',{class:'card'},f('likes','좋아하는 것','예) 자동차 장난감, 블록'),f('dev','요즘 발달 포인트','예) 두 단어 문장 시작')))}
 $('toneSamples').addEventListener('input',e=>{S.tone=e.target.value;save();toneTags()});
+$('oTone').addEventListener('input',e=>{S.tone=e.target.value;save();toneTags('oTags')});
 function renderA3(){$('toneSamples').value=S.tone;toneTags()}
-function toneTags(){const T=$('toneTags');T.textContent='';const t=S.tone.trim();if(!t){T.append(h('span',{class:'muted'},'알림장을 넣으면 말투를 찾아 보여드려요.'));return}
+function toneTags(id){const T=$(id||'toneTags');T.textContent='';const t=S.tone.trim();if(!t){T.append(h('span',{class:'muted'},'알림장을 넣으면 말투를 찾아 보여드려요.'));return}
 const notes=t.split(/\n\s*\n/).filter(x=>x.trim());const sent=t.split(/[.!?~]\s|[.!?]$|\n/).filter(x=>x.trim()).length||1;const emo=(t.match(/\p{Extended_Pictographic}/gu)||[]).length;
 const tags=['알림장 '+notes.length+'개'];
 if(/답니다|했어요|어요|에요/.test(t))tags.push(/답니다/.test(t)?'다정한 존댓말 "~답니다"':'다정한 존댓말 "~어요"');
@@ -488,7 +522,24 @@ sug.forEach(s=>{const cb=h('input',{type:'checkbox'});cb.checked=true;cb.addEven
 list.append(h('label',{class:'sug'},cb,h('span',{style:'flex:1;display:flex;flex-direction:column;gap:6px'},h('span',{class:'tag '+CLS[s.field],style:'align-self:flex-start'},LBL[s.field]),k[s.field]?h('span',{class:'old'},k[s.field]):null,h('span',{},s.value))))});
 upd();apply.onclick=()=>{let n=0;boxes.forEach(b=>{if(b.checked){k[b._s.field]=b._s.value;n++}});save();insData=null;toast(n+'개를 '+NAME(k)+' 소개에 반영했어요');back()}}
 
-setupAI();show('b1');
+// ---- 온보딩 ----
+let o2i=0;
+function renderO1(){$('oClass').value=S.className;$('oKidCount').textContent='우리 반 친구들 '+S.kids.length+'명';const L=$('oKidList');L.textContent='';
+S.kids.forEach((k,i)=>L.append(h('button',{class:'list-item',onclick:()=>{o2i=i;go('o2')}},av(k),h('span',{class:'d'},h('b',{},k.name||'이름 없음'),h('span',{class:'one'},[k.months?k.months+'개월':'',k.nick].filter(Boolean).join(' · ')||'소개를 채워 주세요')),h('span',{class:'tag '+(kidDone(k)?'ok':'wait')},kidDone(k)?'소개 완료':'소개 필요'))));
+if(!S.kids.length)L.append(h('div',{class:'card muted'},'"+ 친구 추가"를 눌러 우리 반 친구를 넣어 주세요.'))}
+$('oClass').addEventListener('input',e=>{S.className=e.target.value;save()});
+$('oAddKid').addEventListener('click',()=>{S.kids.push({id:'k'+Date.now(),name:'',months:'',nick:'',traits:'',likes:'',dev:''});save();o2i=S.kids.length-1;go('o2')});
+$('o1Next').addEventListener('click',()=>{if(!S.kids.length){toast('친구를 한 명 이상 넣어 주세요');return}o2i=0;go('o2')});
+function renderO2(){if(!S.kids.length){$('o2Body').textContent='';$('o2Next').textContent='다음 · 말투 학습';$('o2Next').onclick=()=>go('o3');return}if(o2i>=S.kids.length)o2i=S.kids.length-1;
+kidTabs($('o2Tabs'),o2i,i=>{o2i=i;renderO2()},k=>kidDone(k)?'ok':null);kidForm($('o2Body'),S.kids[o2i]);
+const last=o2i===S.kids.length-1;$('o2Next').textContent=last?'친구 소개 완료 · 말투 학습':'다음 친구 · '+(S.kids[o2i+1].name||'새 친구');
+$('o2Next').onclick=()=>{if(last)go('o3');else{o2i++;renderO2();$('s-o2').querySelector('.body').scrollTop=0}}}
+$('oDelKid').addEventListener('click',()=>{const k=S.kids[o2i];if(!k)return;S.kids.splice(o2i,1);save();toast((k.name||'이 친구')+' 소개를 지웠어요');if(!S.kids.length)back();else renderO2()});
+function renderO3(){$('oTone').value=S.tone;toneTags('oTags')}
+$('o3Done').addEventListener('click',()=>{S.onboarded=true;save();toast('준비 끝! 오늘 알림장을 써 볼까요?');stack=['b1'];try{history.pushState({d:1},'')}catch(e){}show('b1')});
+$('reOnboard').addEventListener('click',()=>{stack=['o1'];try{history.pushState({d:1},'')}catch(e){}show('o1')});
+
+setupAI();if(S.onboarded)show('b1');else{stack=['o1'];show('o1')}
 </script>
 
 </body></html>
