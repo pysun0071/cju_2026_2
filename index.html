@@ -89,6 +89,14 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
 @keyframes sp{to{transform:rotate(360deg)}}
 .empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:30px 16px;color:var(--fg3)}
 .empty .chick{width:90px;height:90px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .wd{font-size:12px;color:var(--fg3);padding:4px 0}.cal .wd.sun{color:#E5484D}
+.cal .day{position:relative;height:42px;border:0;border-radius:12px;background:transparent;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.cal .day.today{color:var(--brand);font-weight:700}
+.cal .day.sel{background:var(--brand);color:#fff;font-weight:700}
+.cd{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:6px;height:6px;border-radius:99px;display:inline-block}
+.cd.ok{background:var(--mint)}.cd.no{background:#FFB020}
+.cal .day.sel .cd{background:#fff}
 </style>
 
 </head><body>
@@ -125,7 +133,7 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
     <div class="kidtabs" id="b2Tabs"></div>
     <div id="b2Card"></div>
   </div>
-  <div class="foot"><button class="btn block" id="b2Next">다음 친구</button></div>
+  <div class="foot"><button class="btn block" id="b2Next">다음 · 스타일 고르기</button></div>
 </section>
 
 <!-- B3 스타일·생성 -->
@@ -139,15 +147,23 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
       <span class="lbl">이모티콘 양</span>
       <div class="seg" id="segEmoji"><button data-v="none">없음</button><button data-v="some" class="on">조금</button><button data-v="many">듬뿍</button></div>
     </div>
-    <button class="btn block" id="genAll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/></svg><span id="genLabel">알림장 한 번에 만들기</span></button>
-    <div class="card hidden" id="genCard">
+    <p class="muted" id="aiNote" style="margin:0"></p>
+  </div>
+  <div class="foot"><button class="btn block" id="genAll"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/></svg><span id="genLabel">알림장 한 번에 만들기</span></button><button class="btn txt hidden" id="b3Prev" data-go="b4">이미 만든 알림장 보기</button></div>
+</section>
+
+<!-- 생성 로딩 -->
+<section class="screen hidden" id="s-gen" data-tab="write">
+  <div class="top"><span class="side"></span><span class="t">알림장 만드는 중</span><span class="side"></span></div>
+  <div class="tracker" data-step="2"></div>
+  <div class="body" style="justify-content:center">
+    <div class="card" id="genCard">
       <div class="row" style="gap:10px;margin-bottom:12px"><i data-chick style="width:52px;height:52px;flex-shrink:0;display:block"></i><div style="flex:1"><b id="genHead">삐약쌤이 열심히 쓰는 중!</b><div class="muted" id="genCount"></div></div></div>
       <div class="bar" style="height:10px;margin-bottom:12px"><i id="genBar" style="width:0;background:linear-gradient(90deg,#FF6B4A,#FFD24D,#3CC88A,#0066FF)"></i></div>
       <div id="genKids" style="display:flex;flex-direction:column;gap:10px"></div>
     </div>
-    <p class="muted" id="aiNote" style="margin:0"></p>
+    <p class="muted" style="margin:0;text-align:center">다 쓰면 검토 화면으로 바로 넘어가요.</p>
   </div>
-  <div class="foot"><button class="btn block" id="b3Next" data-go="b4" disabled>완성된 알림장 보기</button></div>
 </section>
 
 <!-- B4 검토 -->
@@ -241,11 +257,12 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
   <div class="foot"><button class="btn block" id="o3Done">설정 완료 · 알림장 쓰러 가기</button></div>
 </section>
 
-<!-- C1 아카이브 -->
+<!-- C1 모아보기 -->
 <section class="screen hidden" id="s-c1" data-tab="archive">
-  <div class="top"><span class="t left">아카이브</span></div>
+  <div class="top"><span class="t left">모아보기</span></div>
   <div class="body">
-    <div class="seg" id="segArch"><button data-v="date" class="on">날짜별</button><button data-v="kid">친구별</button></div>
+    <div class="seg" id="segArch"><button data-v="date" class="on">달력</button><button data-v="kid">친구별</button></div>
+    <div class="card hidden" id="cal" style="padding:12px"></div>
     <div class="kidtabs hidden" id="c1Tabs"></div>
     <div id="c1Ins"></div>
     <div id="archiveList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -261,7 +278,7 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid #FF9200;pad
 
 <nav class="tabbar" id="tabbar" style="position:absolute;left:0;right:0;bottom:0">
   <button data-tab="write"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>오늘 작성</button>
-  <button data-tab="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>아카이브</button>
+  <button data-tab="archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>모아보기</button>
   <button data-tab="class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg>우리 반</button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -290,7 +307,7 @@ function jo(w,a,b){const c=(w||'').trim().slice(-1).charCodeAt(0);return c>=0xAC
 
 // ---- 화면 전환 ----
 const ROOT={write:'b1',class:'a1',archive:'c1'};
-const RENDER={o1:renderO1,o2:renderO2,o3:renderO3,b1:renderB1,b2:renderB2,b3:renderB3,b4:renderB4,b5:renderB5,a1:renderA1,a2:renderA2,a3:renderA3,c1:renderC1,c2:renderC2};
+const RENDER={o1:renderO1,o2:renderO2,o3:renderO3,b1:renderB1,b2:renderB2,b3:renderB3,gen:renderGen,b4:renderB4,b5:renderB5,a1:renderA1,a2:renderA2,a3:renderA3,c1:renderC1,c2:renderC2};
 let stack=['b1'],histOK=true;
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='s-'+id));const sc=$('s-'+id);const isRoot=Object.values(ROOT).includes(id);
 $('tabbar').classList.toggle('hidden',!isRoot);sc.style.bottom=isRoot?'61px':'0';
@@ -353,7 +370,7 @@ function kidTabs(el,idx,onpick,dot){el.textContent='';S.kids.forEach((k,i)=>{con
 function healthSel(k,key,label,opts){const s=h('select',{'aria-label':label},...opts.map(o=>h('option',{},o)));s.value=(today.health[k.id]||{})[key]||opts[0];s.addEventListener('change',()=>{(today.health[k.id]=today.health[k.id]||{})[key]=s.value});return h('div',{},h('label',{},label),s)}
 function recorded(k){return !!(today.memo[k.id]||(today.photos[k.id]||[]).length||today.health[k.id])}
 function renderB2(){if(!S.kids.length){$('b2Card').textContent='';$('b2Card').append(h('div',{class:'empty'},chick(),'우리 반 탭에서 친구를 먼저 추가해 주세요.'));$('b2Next').textContent='다음 · 스타일 고르기';$('b2Next').onclick=()=>go('b3');return}
-if(b2i>=S.kids.length)b2i=0;const k=S.kids[b2i];$('b2Title').textContent='친구별 기록 '+(b2i+1)+'/'+S.kids.length;
+if(b2i>=S.kids.length)b2i=0;const k=S.kids[b2i];
 kidTabs($('b2Tabs'),b2i,i=>{b2i=i;renderB2()},k=>recorded(k)?'ok':null);
 const C=$('b2Card');C.textContent='';
 const ph=h('div',{class:'photos'});const file=h('input',{type:'file',accept:'image/*',multiple:true,class:'hidden'});
@@ -364,8 +381,8 @@ C.append(h('div',{class:'card',style:'display:flex;flex-direction:column;gap:4px
 h('div',{class:'kid-head row',style:'gap:10px;margin-bottom:8px'},av(k),h('div',{style:'flex:1'},h('b',{},k.name||'이름 없음'),h('div',{class:'muted'},[k.months?k.months+'개월':'',k.likes?k.likes.split(',')[0]+' 좋아함':'',(k.traits||'').split(',')[0]].filter(Boolean).join(' · '))),h('span',{class:'tag wait'},'기록 중')),
 ph,file,h('label',{for:'memo'},'한 줄 메모 (선택)'),memo,
 h('div',{class:'health',style:'margin-top:8px'},healthSel(k,'meal','식사',['잘 먹음','보통','조금 먹음']),healthSel(k,'nap','낮잠',['푹 잠','조금 잠','안 잠']),healthSel(k,'mood','기분',['좋음','보통','칭얼거림']),healthSel(k,'cond','컨디션',['건강함','콧물 조금','기침 조금','열 있음','결석']))),
-h('p',{class:'muted',style:'margin:0;text-align:center'},'사진·메모가 없어도 괜찮아요. 공통 활동과 아이 소개로 써요.'));
-const last=b2i===S.kids.length-1;$('b2Next').textContent=last?'다음 · 스타일 고르기':'다음 친구 · '+(S.kids[b2i+1].name||'');$('b2Next').onclick=()=>{if(last)go('b3');else{b2i++;renderB2();$('s-b2').querySelector('.body').scrollTop=0}}}
+h('p',{class:'muted',style:'margin:0;text-align:center'},'위의 아이를 눌러 다른 친구를 기록해요. 사진·메모가 없어도 괜찮아요.'));
+$('b2Next').textContent='다음 · 스타일 고르기';$('b2Next').onclick=()=>go('b3')}
 function shrink(file){return new Promise(r=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const m=640,sc=Math.min(1,m/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};img.src=URL.createObjectURL(file)})}
 
 function buildPrompt(k){const hl=today.health[k.id]||{};const len=segVal('segLen')==='short'?'반드시 3~4문장(3~4줄)으로 간결하게':'반드시 6~8문장(6~8줄)으로 상세하게. 5문장 이하로 쓰면 안 됨';const em={none:'이모티콘은 쓰지 말 것',some:'이모티콘은 문장 2~3개에 1개 정도',many:'이모티콘을 넉넉히(문장마다)'}[segVal('segEmoji')];
@@ -426,23 +443,24 @@ function showAI(){$('aiState').textContent=sampleFn?'AI 연결됨':'AI 미연결
 $('apiKey').value=apiKey();
 $('apiKey').addEventListener('change',e=>{try{localStorage.setItem('piyak_key',e.target.value.trim())}catch(x){}setupAI()});
 
-function refresh(){const cur=stack[stack.length-1];if(cur==='b3')renderB3();if(cur==='b4')renderB4();if(cur==='b5')renderB5()}
+function refresh(){const cur=stack[stack.length-1];if(cur==='b3'||cur==='gen')renderB3();if(cur==='b4')renderB4();if(cur==='b5')renderB5()}
 async function genOne(k,regen){const prev=today.results[k.id];today.status[k.id]='쓰는 중';refresh();
 try{if(!sampleFn)throw{code:'none'};const opts={};const photos=today.photos[k.id]||[];
 if(photos.length){try{const lim=await sampleFn.limits();if(lim&&lim.images)opts.images=photos.slice(0,3)}catch(e){}}
 if(regen)opts.cache=false;let pr=buildPrompt(k);if(regen&&prev)pr+=`\n\n[다시 쓰기] 아래 이전 버전과 다른 표현과 구성으로 새로 쓰세요. 길이 규칙은 그대로 지키세요.\n이전 버전:\n${prev}`;const r=await sampleFn(pr,opts);today.results[k.id]=r.text.trim();today.status[k.id]='완료'}
-catch(e){let f=fallback(k);for(let i=0;i<12&&regen&&f===prev;i++)f=fallback(k);today.results[k.id]=f;if(e&&e.code!=='none')toast('AI 연결이 안 돼 기본 문장으로 썼어요');today.status[k.id]='기본 문장'}
+catch(e){if(!regen)await new Promise(r=>setTimeout(r,400+Math.random()*900));let f=fallback(k);for(let i=0;i<12&&regen&&f===prev;i++)f=fallback(k);today.results[k.id]=f;if(e&&e.code!=='none')toast('AI 연결이 안 돼 기본 문장으로 썼어요');today.status[k.id]='기본 문장'}
 checkOverlap();refresh()}
 function doneCount(){return S.kids.filter(k=>today.status[k.id]&&today.status[k.id]!=='쓰는 중').length}
+function renderGen(){renderB3()}
 function renderB3(){const n=S.kids.length,d=doneCount();const started=S.kids.some(k=>today.status[k.id]);
-$('genLabel').textContent=generating?'쓰는 중…':started?'처음부터 다시 만들기':n+'명 알림장 한 번에 만들기';$('genAll').disabled=generating||!n;
-$('genCard').classList.toggle('hidden',!started);$('genHead').textContent=d===n?'다 썼어요!':'삐약쌤이 열심히 쓰는 중!';$('genCount').textContent='아이마다 동시에 써요 · '+d+'/'+n+' 완료';$('genBar').style.width=(n?d/n*100:0)+'%';
+$('genLabel').textContent=generating?'쓰는 중…':started?n+'명 알림장 다시 만들기':n+'명 알림장 한 번에 만들기';$('genAll').disabled=generating||!n;$('b3Prev').classList.toggle('hidden',!(started&&d===n&&!generating));
+$('genHead').textContent=d===n?'다 썼어요!':'삐약쌤이 열심히 쓰는 중!';$('genCount').textContent='아이마다 동시에 써요 · '+d+'/'+n+' 완료';$('genBar').style.width=(n?d/n*100:0)+'%';
 const G=$('genKids');G.textContent='';S.kids.forEach((k,i)=>{const st=today.status[k.id]||'대기';const w=st==='대기'?0:st==='쓰는 중'?45:100;
-G.append(h('div',{style:'display:grid;grid-template-columns:32px 40px minmax(0,1fr) auto;gap:10px;align-items:center'},av(k,'sm'),h('b',{style:'font-size:14px'},k.name),h('div',{class:'bar'},h('i',{style:'width:'+w+'%;background:'+['#FF6B4A','#0066FF','#3CC88A','#FFB020','#7C5CFF'][i%5]})),h('span',{class:'tag '+(st==='완료'?'ok':st==='쓰는 중'||st==='대기'?'wait':'err')},st==='쓰는 중'?'쓰는 중':st==='기본 문장'?'기본 문장':st)))});
-$('b3Next').disabled=!(n&&d===n)}
+G.append(h('div',{style:'display:grid;grid-template-columns:32px 40px minmax(0,1fr) auto;gap:10px;align-items:center'},av(k,'sm'),h('b',{style:'font-size:14px'},k.name),h('div',{class:'bar'},h('i',{style:'width:'+w+'%;background:'+['#FF6B4A','#0066FF','#3CC88A','#FFB020','#7C5CFF'][i%5]})),h('span',{class:'tag '+(st==='완료'?'ok':st==='쓰는 중'||st==='대기'?'wait':'err')},st==='쓰는 중'?'쓰는 중':st==='기본 문장'?'기본 문장':st)))});}
 $('genAll').addEventListener('click',async()=>{if(!S.kids.length){toast('우리 반 탭에서 친구를 먼저 추가해 주세요');return}
-generating=true;today.results={};today.status={};today.sent={};b4i=0;renderB3();
-await Promise.all(S.kids.map(k=>genOne(k)));generating=false;renderB3();toast('알림장을 다 썼어요')});
+generating=true;today.results={};today.status={};today.sent={};b4i=0;go('gen');const t0=Date.now();
+await Promise.all(S.kids.map(k=>genOne(k)));await new Promise(r=>setTimeout(r,Math.max(0,1600-(Date.now()-t0))));generating=false;renderB3();
+if(stack[stack.length-1]==='gen'){setTimeout(()=>{if(stack[stack.length-1]==='gen'){stack[stack.length-1]='b4';show('b4')}},900)}else toast('알림장을 다 썼어요')});
 
 function grams(t){const norm=x=>x.replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();const common=' '+norm($('common').value)+' ';const w=norm(t).split(' ').filter(Boolean);const g=new Set();for(let i=0;i+2<w.length;i++){const p=w.slice(i,i+3).join(' ');if(/식사|낮잠|컨디션|먹음/.test(p)||common.includes(' '+p+' '))continue;g.add(p)}return g}
 let overlaps={};
@@ -481,18 +499,28 @@ sent?null:h('div',{class:'row'},h('button',{class:'btn sm',onclick:async()=>{try
 $('finish').addEventListener('click',()=>{const ks=S.kids.filter(k=>today.results[k.id]);if(!ks.length){toast('저장할 알림장이 없어요');return}
 const d=new Date();const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 S.archive=S.archive.filter(x=>!(x.date===date&&ks.some(k=>k.id===x.kidId)));
-ks.slice().reverse().forEach(k=>S.archive.unshift({date,kidId:k.id,name:k.name,text:today.results[k.id],sent:!!today.sent[k.id]}));save();toast('아카이브에 저장했어요');
+ks.slice().reverse().forEach(k=>S.archive.unshift({date,kidId:k.id,name:k.name,text:today.results[k.id],sent:!!today.sent[k.id]}));save();toast('모아보기에 저장했어요');calSel=date;calMonth=null;
 stack=['c1'];try{history.pushState({d:1},'')}catch(e){}show('c1')});
 
-// ---- 아카이브 ----
-let pickKid=null,openEntry=null;
+// ---- 모아보기 ----
+let pickKid=null,openEntry=null,calSel=null,calMonth=null;
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderCal(){const C=$('cal');C.textContent='';if(!calSel)calSel=ymd(new Date());if(!calMonth){const d=new Date(calSel+'T00:00:00');calMonth=new Date(d.getFullYear(),d.getMonth(),1)}
+const y=calMonth.getFullYear(),m=calMonth.getMonth();const mv=n=>{calMonth=new Date(y,m+n,1);renderC1()};
+C.append(h('div',{class:'row',style:'justify-content:space-between;margin-bottom:6px'},h('button',{class:'ib','aria-label':'이전 달',onclick:()=>mv(-1)},'‹'),h('b',{style:'font-size:16px'},y+'년 '+(m+1)+'월'),h('button',{class:'ib','aria-label':'다음 달',onclick:()=>mv(1)},'›')));
+const G=h('div',{class:'cal'});'일월화수목금토'.split('').forEach((w,i)=>G.append(h('span',{class:'wd'+(i===0?' sun':'')},w)));
+const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),todayS=ymd(new Date());for(let i=0;i<first;i++)G.append(h('span'));
+for(let d=1;d<=days;d++){const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const it=S.archive.filter(x=>x.date===ds);const dot=it.length?h('i',{class:'cd '+(it.every(x=>x.sent)?'ok':'no')}):null;
+G.append(h('button',{class:'day'+(ds===calSel?' sel':'')+(ds===todayS?' today':''),'aria-label':(m+1)+'월 '+d+'일'+(it.length?' 알림장 '+it.length+'개':''),onclick:()=>{calSel=ds;openEntry=null;renderC1()}},String(d),dot))}
+C.append(G,h('div',{class:'row muted',style:'gap:12px;justify-content:center;margin-top:8px;font-size:12px'},h('span',{class:'row',style:'gap:4px'},h('i',{class:'cd ok',style:'position:static;transform:none'}),'모두 보냄'),h('span',{class:'row',style:'gap:4px'},h('i',{class:'cd no',style:'position:static;transform:none'}),'안 보낸 친구 있음')))}
 function fmtDate(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]}
-function renderC1(){const mode=segVal('segArch');const T=$('c1Tabs');T.classList.toggle('hidden',mode!=='kid');const I=$('c1Ins');I.textContent='';
+function renderC1(){const mode=segVal('segArch');$('cal').classList.toggle('hidden',mode!=='date');if(mode==='date')renderCal();const T=$('c1Tabs');T.classList.toggle('hidden',mode!=='kid');const I=$('c1Ins');I.textContent='';
 if(mode==='kid'){if(!S.kids.find(k=>k.id===pickKid))pickKid=S.kids[0]&&S.kids[0].id;kidTabs(T,S.kids.findIndex(k=>k.id===pickKid),i=>{pickKid=S.kids[i].id;renderC1()});
 const k=S.kids.find(x=>x.id===pickKid);if(k)I.append(h('button',{class:'ins',style:'width:100%',onclick:()=>{insKid=k.id;insData=null;go('c2')}},h('b',{style:'font-size:13px;color:#C2381A'},'요즘 '+NAME(k)+'는요'),h('span',{style:'font-weight:700'},'최근 알림장을 읽고 소개에 반영할 점을 찾아줘요'),h('span',{style:'font-size:13px;font-weight:700;color:#C2381A'},'소개에 반영하기 ›'),chick()))}
-const L=$('archiveList');L.textContent='';const items=S.archive.filter(x=>mode!=='kid'||x.kidId===pickKid);
+const L=$('archiveList');L.textContent='';const items=S.archive.filter(x=>mode==='kid'?x.kidId===pickKid:x.date===calSel);
+if(mode==='date'){L.append(h('b',{style:'margin:2px 4px 0'},fmtDate(calSel)+'의 알림장'));if(!items.length){L.append(h('div',{class:'card muted',style:'text-align:center'},'이 날 저장된 알림장이 없어요.'));return}}
 if(!items.length){L.append(h('div',{class:'empty'},chick(),'아직 저장된 알림장이 없어요.',h('span',{class:'muted'},'오늘 작성에서 만들고 "오늘 알림장 마치기"를 누르면 여기에 모여요.')));return}
-let last='';items.forEach((x,i)=>{if(mode==='date'&&x.date!==last){last=x.date;L.append(h('b',{style:'margin:6px 4px 0'},fmtDate(x.date)))}
+items.forEach((x,i)=>{
 const key=x.date+x.kidId;const open=openEntry===key;const k=S.kids.find(q=>q.id===x.kidId)||{name:x.name};
 L.append(h('button',{class:'list-item',style:'align-items:flex-start',onclick:()=>{openEntry=open?null:key;renderC1()}},av(k),h('span',{class:'d'},h('b',{},mode==='date'?x.name:fmtDate(x.date)),open?h('span',{class:'out-text',style:'font-size:14px;color:var(--fg2)'},x.text):h('span',{class:'one'},x.text.split('\n')[0])),h('span',{class:'tag '+(x.sent?'ok':'wait')},x.sent?'보냄':'안 보냄')))})}
 let insKid=null,insData=null;
