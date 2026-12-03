@@ -428,7 +428,6 @@ const n=NAME(k),nN=n+J(n,'은','는'),nG=n+J(n,'이','가'),nick=k.nick||'';cons
 const E=(...a)=>{if(em==='none')return '';ei++;if(em==='some')return ei%2?' '+a[0]:'';return ' '+a.join('')};
 const L=[];
 // 제목
-L.push('[제목] '+(nick?nick+' ':'')+n+'의 알림장!'+E('✨','💛'));
 // 인사 + 오늘 활동
 const greet=pick(['학부모님, 안녕하세요!','어머님, 아버님 안녕하세요!','부모님, 오늘 하루도 잘 보내셨나요?'])+E('😊','🥰');
 const actList=acts.length>1?acts.slice(0,-1).join(', ')+J(acts[acts.length-2]||'','과','와')+' '+acts[acts.length-1]:a0;
@@ -457,7 +456,7 @@ L.push(hs);
 // 마무리
 L.push(pick([`가정에서도 오늘 ${a0} 이야기를 나누며 듬뿍 칭찬해 주세요!`,`오늘 밤 따뜻하고 편안하게 쉴 수 있도록 많이 토닥여 주세요.`,`집에서도 오늘 있었던 일 이야기 나누시며 꼭 안아 주세요.`])+E('💕','🌙'));
 if($('greetOn').checked&&$('greet').value)L.push($('greet').value+E('🎄','💝'));
-if(!long){const keep=[0,1,2,L.length-2,L.length-1];if($('greetOn').checked&&$('greet').value)keep.push(L.length-3);return L.filter((_,i)=>keep.includes(i)&&!(i===3&&!memo&&!nick)).join('\n')}
+if(!long){const keep=[0,1,L.length-2,L.length-1];if($('greetOn').checked&&$('greet').value)keep.push(L.length-3);return L.filter((_,i)=>keep.includes(i)).join('\n')}
 return L.join('\n')}
 
 let sampleFn=null;
@@ -546,11 +545,12 @@ function renderC1(){const mode=segVal('segArch');$('cal').classList.toggle('hidd
 if(mode==='kid'){if(!S.kids.find(k=>k.id===pickKid))pickKid=S.kids[0]&&S.kids[0].id;kidTabs(T,S.kids.findIndex(k=>k.id===pickKid),i=>{pickKid=S.kids[i].id;renderC1()});
 const k=S.kids.find(x=>x.id===pickKid);if(k)I.append(h('button',{class:'ins',style:'width:100%',onclick:()=>{insKid=k.id;insData=null;go('c2')}},h('b',{style:'font-size:13px;color:#C2381A'},'요즘 '+NAME(k)+'는요'),h('span',{style:'font-weight:700'},'최근 알림장을 읽고 소개에 반영할 점을 찾아줘요'),h('span',{style:'font-size:13px;font-weight:700;color:#C2381A'},'소개에 반영하기 ›'),chick()))}
 const L=$('archiveList');L.textContent='';const items=S.archive.filter(x=>mode==='kid'?x.kidId===pickKid:x.date===calSel);
-if(mode==='date'){L.append(h('b',{style:'margin:2px 4px 0'},fmtDate(calSel)+'의 알림장'));if(!items.length){L.append(h('div',{class:'card muted',style:'text-align:center'},'이 날 저장된 알림장이 없어요.'));return}}
+if(mode==='date'){L.append(h('div',{class:'row',style:'justify-content:space-between;margin:2px 4px 0'},h('b',{},fmtDate(calSel)+'의 알림장'),h('span',{class:'muted',style:'font-size:12px'},'보냄 표시를 누르면 바뀌어요')));if(!items.length){L.append(h('div',{class:'card muted',style:'text-align:center'},'이 날 저장된 알림장이 없어요.'));return}}
 if(!items.length){L.append(h('div',{class:'empty'},chick(),'아직 저장된 알림장이 없어요.',h('span',{class:'muted'},'오늘 작성에서 만들고 "오늘 알림장 마치기"를 누르면 여기에 모여요.')));return}
 items.forEach((x,i)=>{
 const key=x.date+x.kidId;const open=openEntry===key;const k=S.kids.find(q=>q.id===x.kidId)||{name:x.name};
-L.append(h('button',{class:'list-item',style:'align-items:flex-start',onclick:()=>{openEntry=open?null:key;renderC1()}},av(k),h('span',{class:'d'},h('b',{},mode==='date'?x.name:fmtDate(x.date)),open?h('span',{class:'out-text',style:'font-size:14px;color:var(--fg2)'},x.text):h('span',{class:'one'},x.text.split('\n')[0])),h('span',{class:'tag '+(x.sent?'ok':'wait')},x.sent?'보냄':'안 보냄')))})}
+const tg=h('button',{class:'tag '+(x.sent?'ok':'wait'),style:'border:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700','aria-label':x.name+' '+(x.sent?'보냄, 눌러서 안 보냄으로 바꾸기':'안 보냄, 눌러서 보냄으로 바꾸기'),onclick:e=>{e.stopPropagation();x.sent=!x.sent;save();toast(x.name+' 알림장을 "'+(x.sent?'보냄':'안 보냄')+'"으로 바꿨어요');renderC1()}},x.sent?'보냄 ✓':'안 보냄');
+L.append(h('div',{class:'list-item',role:'button',tabindex:'0',style:'align-items:flex-start',onclick:()=>{openEntry=open?null:key;renderC1()}},av(k),h('span',{class:'d'},h('b',{},mode==='date'?x.name:fmtDate(x.date)),open?h('span',{class:'out-text',style:'font-size:14px;color:var(--fg2)'},x.text):h('span',{class:'one'},(x.text.split('\n').find(l=>l.includes(x.name))||x.text.split('\n')[0]).replace(/^\[제목\].*$/,''))),tg))})}
 let insKid=null,insData=null;
 function renderC2(){const k=S.kids.find(x=>x.id===insKid);const B=$('c2Body');B.textContent='';if(!k)return;$('c2Title').textContent=NAME(k)+' 소개 업데이트';
 B.append(h('div',{class:'hero',style:'background:#DCE9FF;color:#171719;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 18px 50px'},av(k,'lg'),h('b',{style:'font-size:18px;position:relative'},k.name+(k.months?' · '+k.months+'개월':'')),k.nick?h('span',{class:'tag',style:'background:#fff;position:relative'},k.nick):null,$('wavesT').content.firstElementChild.cloneNode(true)));
